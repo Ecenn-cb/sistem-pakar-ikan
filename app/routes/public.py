@@ -166,3 +166,53 @@ def konsultasi():
         "konsultasi/index.html",
         gejala=semua_gejala
     )
+
+# routing riwayat
+import json
+
+@public_bp.route("/riwayat")
+def riwayat():
+    semua_riwayat = RiwayatKonsultasi.query.order_by(
+        RiwayatKonsultasi.id.desc()
+    ).all()
+
+    data_riwayat = []
+
+    for item in semua_riwayat:
+        # Mengubah JSON menjadi list Python
+        try:
+            gejala = json.loads(item.gejala_dipilih or "[]")
+        except (json.JSONDecodeError, TypeError):
+            gejala = []
+
+        try:
+            hasil = json.loads(item.hasil_diagnosa or "[]")
+        except (json.JSONDecodeError, TypeError):
+            hasil = []
+
+        # Menyiapkan data hasil diagnosis
+        for penyakit in hasil:
+            cf = float(penyakit.get("cf", 0))
+            persentase = float(
+                penyakit.get("persentase", cf * 100)
+            )
+
+            penyakit["persentase"] = round(persentase, 2)
+
+            penyakit["kategori"] = (
+                penyakit.get("tingkat")
+                or penyakit.get("tingkat_cf")
+                or penyakit.get("kategori")
+                or "Belum dikategorikan"
+            )
+
+        data_riwayat.append({
+            "riwayat": item,
+            "gejala": gejala,
+            "hasil": hasil
+        })
+
+    return render_template(
+        "konsultasi/riwayat.html",
+        data_riwayat=data_riwayat
+    )

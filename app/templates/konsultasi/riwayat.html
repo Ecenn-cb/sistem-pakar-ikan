@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">Riwayat Konsultasi</h3>
+        <p class="text-muted mb-0">
+            Daftar hasil konsultasi dan diagnosis penyakit ikan.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No.</th>
+                            <th>Diagnosis Tertinggi</th>
+                            <th>Nilai CF</th>
+                            <th>Detail</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for data in data_riwayat %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <span class="fw-semibold">
+                                    {{ data.riwayat.penyakit_tertinggi }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-success-subtle text-success">
+                                    {{ "%.2f"|format(data.riwayat.nilai_cf * 100) }}%
+                                </span>
+                            </td>
+
+                            <td>
+                                <button
+                                    class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#detailModal{{ data.riwayat.id }}">
+                                    <i class="bi bi-eye"></i>
+                                    Lihat Detail
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Belum ada riwayat konsultasi.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- MODAL DETAIL -->
+{% for data in data_riwayat %}
+<div class="modal fade"
+     id="detailModal{{ data.riwayat.id }}"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-bold">
+                        Detail Konsultasi #{{ data.riwayat.id }}
+                    </h5>
+                    <small class="text-muted">
+                        Rincian gejala dan hasil diagnosis
+                    </small>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body p-4">
+
+                <!-- GEJALA -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-clipboard2-pulse text-primary me-2"></i>
+                        Gejala yang Dipilih
+                    </h6>
+
+                    {% if data.gejala %}
+                        <div class="row g-3">
+                            {% for gejala in data.gejala %}
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="badge bg-primary-subtle text-primary">
+                                            {{ gejala.kode }}
+                                        </span>
+
+                                        <span class="badge bg-secondary-subtle text-secondary">
+                                            {{ (gejala.cf_user * 100)|int }}%
+                                        </span>
+                                    </div>
+
+                                    <div class="fw-semibold small">
+                                        {{ gejala.nama }}
+                                    </div>
+
+                                    <div class="text-muted small mt-1">
+                                        Tingkat keyakinan:
+                                        {% if gejala.cf_user == 0.8 %}
+                                            Yakin
+                                        {% elif gejala.cf_user == 0.2 %}
+                                            Tidak yakin
+                                        {% else %}
+                                            {{ gejala.cf_user }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Tidak ada gejala yang dipilih.</p>
+                    {% endif %}
+                </div>
+
+                <hr>
+
+                <!-- HASIL DIAGNOSIS -->
+                <div>
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-clipboard2-check text-success me-2"></i>
+                        Hasil Diagnosis
+                    </h6>
+
+                    {% if data.hasil %}
+                        {% for penyakit in data.hasil %}
+                        <div class="border rounded-3 p-3 mb-3">
+
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <span class="badge bg-success-subtle text-success mb-2">
+                                        {{ penyakit.kode }}
+                                    </span>
+
+                                    <h6 class="fw-bold mb-0">
+                                        {{ penyakit.nama }}
+                                    </h6>
+                                </div>
+
+                                <div class="text-end">
+                                    <div class="fw-bold text-success fs-5">
+                                        {{ "%.2f"|format(penyakit.persentase) }}%
+                                    </div>
+                                    <small class="text-muted">Nilai CF</small>
+                                </div>
+                            </div>
+
+                            <div class="progress mt-3" style="height: 9px;">
+                                <div
+                                    class="progress-bar bg-success"
+                                    role="progressbar"
+                                    style="width: {{ [penyakit.persentase, 100]|min }}%">
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-2">
+                                <small class="text-muted">
+                                    Tingkat keyakinan
+                                </small>
+
+                                <small class="fw-semibold text-success">
+                                    {{ penyakit.kategori }}
+                                </small>
+                            </div>
+
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">Belum ada hasil diagnosis.</p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Tutup
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}
