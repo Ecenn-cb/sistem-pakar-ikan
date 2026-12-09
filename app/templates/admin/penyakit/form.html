@@ -1,0 +1,130 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">
+            {% if mode == "tambah" %}
+                Tambah Penyakit
+            {% else %}
+                Edit Penyakit
+            {% endif %}
+        </h3>
+
+        <p class="text-muted">
+            Lengkapi informasi penyakit ikan berikut.
+        </p>
+    </div>
+
+    <!-- Flash Message -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="POST">
+
+                <!-- Kode Penyakit -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Kode Penyakit
+                    </label>
+
+                    <input
+                        type="text"
+                        name="kode"
+                        class="form-control"
+                        placeholder="Contoh: P01"
+                        value="{{ penyakit.kode if penyakit else '' }}"
+                        required>
+                </div>
+
+                <!-- Nama Penyakit -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Nama Penyakit
+                    </label>
+
+                    <input
+                        type="text"
+                        name="nama"
+                        class="form-control"
+                        placeholder="Masukkan nama penyakit"
+                        value="{{ penyakit.nama if penyakit else '' }}"
+                        required>
+                </div>
+
+                <!-- Deskripsi -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Deskripsi Penyakit
+                    </label>
+
+                    <textarea
+                        name="deskripsi"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Jelaskan mengenai penyakit...">{{ penyakit.deskripsi if penyakit else '' }}</textarea>
+                </div>
+
+                <!-- Penanganan -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Penanganan
+                    </label>
+
+                    <textarea
+                        name="penanganan"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Masukkan saran penanganan...">{{ penyakit.penanganan if penyakit else '' }}</textarea>
+                </div>
+
+                <!-- Pencegahan -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Pencegahan
+                    </label>
+
+                    <textarea
+                        name="pencegahan"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Masukkan cara pencegahan...">{{ penyakit.pencegahan if penyakit else '' }}</textarea>
+                </div>
+
+                <!-- Tombol -->
+                <div class="d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+
+                        {% if mode == "tambah" %}
+                            Simpan Penyakit
+                        {% else %}
+                            Simpan Perubahan
+                        {% endif %}
+                    </button>
+
+                    <a href="{{ url_for('admin.penyakit_index') }}"
+                       class="btn btn-outline-secondary">
+                        Batal
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
