@@ -1,0 +1,222 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Konsultasi - Sistem Pakar Ikan{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold" style="color: #153B5B;">
+            Konsultasi Penyakit Ikan
+        </h2>
+
+        <p class="text-secondary">
+            Pilih gejala yang ditemukan pada ikan,
+            kemudian tentukan tingkat keyakinanmu.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body p-4">
+
+            <form method="POST" id="formKonsultasi">
+
+                <div class="alert alert-info">
+                    <strong>Petunjuk:</strong>
+
+                    <ul class="mb-0 mt-2">
+                        <li>Centang gejala yang ditemukan.</li>
+                        <li>Pilih Yakin atau Tidak yakin.</li>
+                        <li>Gejala yang tidak dicentang tidak dihitung.</li>
+                    </ul>
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th width="7%">Pilih</th>
+                                <th>Gejala</th>
+                                <th width="30%">Tingkat Keyakinan</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for g in gejala %}
+
+                            <tr>
+
+                                <td>
+                                    <input
+                                        type="checkbox"
+                                        class="form-check-input gejala-checkbox"
+                                        name="gejala_{{ g.id }}"
+                                        value="ya"
+                                        id="gejala_{{ g.id }}"
+                                    >
+                                </td>
+
+                                <td>
+                                    <label
+                                        for="gejala_{{ g.id }}"
+                                        class="fw-semibold"
+                                    >
+                                        {{ g.kode }}
+                                    </label>
+
+                                    <div class="text-secondary small">
+                                        {{ g.nama }}
+                                    </div>
+                                </td>
+
+                                <td>
+
+                                    <div class="keyakinan-options"
+                                         id="options_{{ g.id }}">
+
+                                        <div class="form-check form-check-inline">
+                                            <input
+                                                type="radio"
+                                                class="form-check-input"
+                                                name="keyakinan_{{ g.id }}"
+                                                value="0.8"
+                                                disabled
+                                            >
+
+                                            <label class="form-check-label">
+                                                Yakin (0,8)
+                                            </label>
+                                        </div>
+
+                                        <div class="form-check form-check-inline">
+                                            <input
+                                                type="radio"
+                                                class="form-check-input"
+                                                name="keyakinan_{{ g.id }}"
+                                                value="0.2"
+                                                disabled
+                                            >
+
+                                            <label class="form-check-label">
+                                                Tidak yakin (0,2)
+                                            </label>
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit"
+                            class="btn btn-custom btn-lg">
+
+                        Diagnosa Sekarang
+
+                    </button>
+
+                    <button type="reset"
+                            class="btn btn-outline-secondary btn-lg">
+
+                        Atur Ulang
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block js %}
+
+<script>
+
+    const checkboxes = document.querySelectorAll(
+        ".gejala-checkbox"
+    );
+
+    function aturKeyakinan(checkbox) {
+
+        const id = checkbox.id.replace("gejala_", "");
+
+        const container = document.getElementById(
+            "options_" + id
+        );
+
+        const radios = container.querySelectorAll(
+            'input[type="radio"]'
+        );
+
+        radios.forEach(radio => {
+
+            radio.disabled = !checkbox.checked;
+
+            radio.required = checkbox.checked;
+
+            if (!checkbox.checked) {
+                radio.checked = false;
+            }
+
+        });
+
+    }
+
+    checkboxes.forEach(checkbox => {
+
+        checkbox.addEventListener("change", function() {
+            aturKeyakinan(this);
+        });
+
+    });
+
+    // Mengatur ulang form
+    document.getElementById("formKonsultasi")
+        .addEventListener("reset", function() {
+
+            setTimeout(() => {
+
+                checkboxes.forEach(checkbox => {
+                    aturKeyakinan(checkbox);
+                });
+
+            }, 0);
+
+        });
+
+</script>
+
+{% endblock %}

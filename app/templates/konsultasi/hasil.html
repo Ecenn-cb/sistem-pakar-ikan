@@ -1,0 +1,282 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Hasil Diagnosis - Sistem Pakar Ikan{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold" style="color: #153B5B;">
+            Hasil Diagnosis
+        </h2>
+
+        <p class="text-secondary">
+            Berikut hasil analisis berdasarkan gejala
+            dan tingkat keyakinan yang kamu masukkan.
+        </p>
+    </div>
+
+
+    <!-- Diagnosis Utama -->
+    {% set utama = hasil[0] %}
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <span class="badge bg-success mb-3">
+                Diagnosis dengan CF Tertinggi
+            </span>
+
+            <h3 class="fw-bold" style="color: #153B5B;">
+                {{ utama.penyakit.nama }}
+            </h3>
+
+            <div class="d-flex align-items-center gap-3 mt-3">
+
+                <h1 class="display-4 fw-bold text-success mb-0">
+                    {{ "%.2f"|format(utama.persentase) }}%
+                </h1>
+
+                <span class="badge bg-success-subtle text-success">
+                    {{ utama.tingkat }}
+                </span>
+
+            </div>
+
+            <div class="progress mt-3" style="height: 12px;">
+                <div
+                    class="progress-bar bg-success"
+                    style="width: {{ utama.persentase }}%;">
+                </div>
+            </div>
+
+            <p class="text-secondary mt-3 mb-0">
+                Tingkat keyakinan sistem terhadap
+                hipotesis penyakit ini adalah
+                {{ "%.4f"|format(utama.cf) }}.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Gejala Dipilih -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                Gejala yang Dipilih
+            </h5>
+
+            {% for g in gejala_dipilih %}
+
+                <div class="d-flex justify-content-between
+                            border-bottom py-2">
+
+                    <div>
+                        <strong>{{ g.kode }}</strong>
+                        <div class="text-secondary small">
+                            {{ g.nama }}
+                        </div>
+                    </div>
+
+                    <span class="badge bg-primary-subtle text-primary">
+                        CF {{ "%.1f"|format(g.cf_user) }}
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Ranking Penyakit -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                Peringkat Hasil Diagnosis
+            </h5>
+
+            {% for item in hasil %}
+
+                <div class="mb-4">
+
+                    <div class="d-flex justify-content-between mb-2">
+
+                        <span class="fw-semibold">
+                            {{ loop.index }}.
+                            {{ item.penyakit.nama }}
+                        </span>
+
+                        <strong>
+                            {{ "%.2f"|format(item.persentase) }}%
+                        </strong>
+
+                    </div>
+
+                    <div class="progress" style="height: 12px;">
+
+                        <div
+                            class="progress-bar
+                            {% if loop.first %}
+                                bg-success
+                            {% else %}
+                                bg-primary
+                            {% endif %}"
+                            style="width: {{ item.persentase }}%;">
+                        </div>
+
+                    </div>
+
+                    <small class="text-secondary">
+                        Tingkat: {{ item.tingkat }}
+                    </small>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Saran Penanganan -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                Saran Penanganan Awal
+            </h5>
+
+            {% for saran in utama.penyakit.penanganan.split('.') %}
+
+                {% if saran.strip() %}
+
+                    <div class="d-flex gap-2 mb-2">
+                        <span class="text-success">✓</span>
+                        <span>{{ saran.strip() }}.</span>
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+            <hr>
+
+            <h6 class="fw-bold">
+                Pencegahan
+            </h6>
+
+            <p class="text-secondary mb-0">
+                {{ utama.penyakit.pencegahan }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Rincian Perhitungan -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                Rincian Perhitungan Certainty Factor
+            </h5>
+
+            <p class="text-secondary small">
+                Rincian berikut menunjukkan proses perhitungan
+                CF setiap aturan dan penggabungannya.
+            </p>
+
+            {% for item in hasil %}
+
+                <h6 class="fw-bold mt-4">
+                    {{ item.penyakit.kode }} -
+                    {{ item.penyakit.nama }}
+                </h6>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-sm align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Aturan</th>
+                                <th>Gejala</th>
+                                <th>CF User</th>
+                                <th>CF Pakar</th>
+                                <th>CF Rule</th>
+                                <th>CF Gabungan</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for r in item.rincian %}
+
+                                <tr>
+                                    <td>{{ r.kode_aturan }}</td>
+                                    <td>{{ r.kode_gejala }}</td>
+                                    <td>{{ "%.2f"|format(r.cf_user) }}</td>
+                                    <td>{{ "%.2f"|format(r.cf_pakar) }}</td>
+                                    <td>{{ "%.4f"|format(r.cf_rule) }}</td>
+                                    <td>{{ "%.4f"|format(r.cf_gabungan) }}</td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <div class="alert alert-warning border-0">
+        <strong>Catatan:</strong>
+        Hasil diagnosis merupakan dugaan awal dan bukan
+        pengganti pemeriksaan oleh pakar atau penyuluh perikanan.
+    </div>
+
+
+    <div class="d-flex gap-2">
+
+        <a href="{{ url_for('public.konsultasi') }}"
+           class="btn btn-custom">
+
+            Konsultasi Ulang
+
+        </a>
+
+        <a href="{{ url_for('public.index') }}"
+           class="btn btn-outline-secondary">
+
+            Kembali ke Beranda
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
