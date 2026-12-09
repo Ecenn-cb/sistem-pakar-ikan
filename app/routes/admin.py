@@ -355,3 +355,156 @@ def gejala_hapus(id):
         flash("Data gejala berhasil dihapus.", "success")
 
     return redirect(url_for("admin.gejala_index"))
+
+
+# ==========================================
+# CRUD BASIS ATURAN
+
+# Menampilkan seluruh aturan
+@admin_bp.route("/aturan")
+@admin_required
+def aturan_index():
+
+    semua_aturan = Aturan.query.order_by(
+        Aturan.kode_aturan.asc()
+    ).all()
+
+    return render_template(
+        "admin/aturan/index.html",
+        aturan=semua_aturan
+    )
+
+
+# Menambahkan aturan
+@admin_bp.route("/aturan/tambah", methods=["GET", "POST"])
+@admin_required
+def aturan_tambah():
+
+    daftar_penyakit = Penyakit.query.order_by(Penyakit.kode.asc()).all()
+    daftar_gejala = Gejala.query.order_by(Gejala.kode.asc()).all()
+
+    if request.method == "POST":
+
+        kode_aturan = request.form.get(
+            "kode_aturan", ""
+        ).strip().upper()
+
+        penyakit_id = request.form.get("penyakit_id", type=int)
+        gejala_id = request.form.get("gejala_id", type=int)
+        cf_pakar = request.form.get("cf_pakar", type=float)
+
+        if not kode_aturan or not penyakit_id or not gejala_id or cf_pakar is None:
+            flash("Semua kolom wajib diisi.", "warning")
+
+        elif not 0 <= cf_pakar <= 1:
+            flash("Nilai CF pakar harus antara 0 sampai 1.", "warning")
+
+        elif not Penyakit.query.get(penyakit_id) or not Gejala.query.get(gejala_id):
+            flash("Penyakit atau gejala yang dipilih tidak ditemukan.", "danger")
+
+        elif Aturan.query.filter_by(kode_aturan=kode_aturan).first():
+            flash("Kode aturan sudah digunakan.", "danger")
+
+        elif Aturan.query.filter_by(
+            penyakit_id=penyakit_id,
+            gejala_id=gejala_id
+        ).first():
+            flash("Kombinasi penyakit dan gejala tersebut sudah memiliki aturan.", "warning")
+
+        else:
+            aturan_baru = Aturan(
+                kode_aturan=kode_aturan,
+                penyakit_id=penyakit_id,
+                gejala_id=gejala_id,
+                cf_pakar=cf_pakar
+            )
+
+            db.session.add(aturan_baru)
+            db.session.commit()
+
+            flash("Aturan berhasil ditambahkan.", "success")
+            return redirect(url_for("admin.aturan_index"))
+
+    return render_template(
+        "admin/aturan/form.html",
+        mode="tambah",
+        daftar_penyakit=daftar_penyakit,
+        daftar_gejala=daftar_gejala
+    )
+
+
+# Mengedit aturan
+@admin_bp.route("/aturan/<int:id>/edit", methods=["GET", "POST"])
+@admin_required
+def aturan_edit(id):
+
+    aturan = db.get_or_404(Aturan, id)
+
+    daftar_penyakit = Penyakit.query.order_by(Penyakit.kode.asc()).all()
+    daftar_gejala = Gejala.query.order_by(Gejala.kode.asc()).all()
+
+    if request.method == "POST":
+
+        kode_aturan = request.form.get(
+            "kode_aturan", ""
+        ).strip().upper()
+
+        penyakit_id = request.form.get("penyakit_id", type=int)
+        gejala_id = request.form.get("gejala_id", type=int)
+        cf_pakar = request.form.get("cf_pakar", type=float)
+
+        if not kode_aturan or not penyakit_id or not gejala_id or cf_pakar is None:
+            flash("Semua kolom wajib diisi.", "warning")
+
+        elif not 0 <= cf_pakar <= 1:
+            flash("Nilai CF pakar harus antara 0 sampai 1.", "warning")
+
+        elif not Penyakit.query.get(penyakit_id) or not Gejala.query.get(gejala_id):
+            flash("Penyakit atau gejala yang dipilih tidak ditemukan.", "danger")
+
+        elif Aturan.query.filter(
+            Aturan.kode_aturan == kode_aturan,
+            Aturan.id != id
+        ).first():
+            flash("Kode aturan sudah digunakan.", "danger")
+
+        elif Aturan.query.filter(
+            Aturan.penyakit_id == penyakit_id,
+            Aturan.gejala_id == gejala_id,
+            Aturan.id != id
+        ).first():
+            flash("Kombinasi penyakit dan gejala tersebut sudah memiliki aturan.", "warning")
+
+        else:
+            aturan.kode_aturan = kode_aturan
+            aturan.penyakit_id = penyakit_id
+            aturan.gejala_id = gejala_id
+            aturan.cf_pakar = cf_pakar
+
+            db.session.commit()
+
+            flash("Aturan berhasil diperbarui.", "success")
+            return redirect(url_for("admin.aturan_index"))
+
+    return render_template(
+        "admin/aturan/form.html",
+        mode="edit",
+        aturan=aturan,
+        daftar_penyakit=daftar_penyakit,
+        daftar_gejala=daftar_gejala
+    )
+
+
+# Menghapus aturan
+@admin_bp.route("/aturan/<int:id>/hapus", methods=["POST"])
+@admin_required
+def aturan_hapus(id):
+
+    aturan = db.get_or_404(Aturan, id)
+
+    db.session.delete(aturan)
+    db.session.commit()
+
+    flash("Aturan berhasil dihapus.", "success")
+
+    return redirect(url_for("admin.aturan_index"))
