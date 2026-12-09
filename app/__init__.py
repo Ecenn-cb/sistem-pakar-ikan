@@ -5,14 +5,6 @@ from dotenv import load_dotenv
 from app.config import Config
 from app.extensions import db
 
-# import model
-
-from app.models.penyakit import Penyakit
-from app.models.gejala import Gejala
-from app.models.aturan import Aturan
-from app.models.riwayat_konsultasi import RiwayatKonsultasi
-
-
 def create_app():
 
     # Membaca konfigurasi .env
