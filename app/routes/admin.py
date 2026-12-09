@@ -210,3 +210,148 @@ def penyakit_hapus(id):
     flash("Data penyakit berhasil dihapus.", "success")
 
     return redirect(url_for("admin.penyakit_index"))
+
+
+# ==========================================
+# CRUD DATA GEJALA
+
+# Menampilkan seluruh gejala
+@admin_bp.route("/gejala")
+@admin_required
+def gejala_index():
+
+    semua_gejala = Gejala.query.order_by(
+        Gejala.kode.asc()
+    ).all()
+
+    return render_template(
+        "admin/gejala/index.html",
+        gejala=semua_gejala
+    )
+
+
+# Menambahkan gejala
+@admin_bp.route("/gejala/tambah", methods=["GET", "POST"])
+@admin_required
+def gejala_tambah():
+
+    if request.method == "POST":
+
+        kode = request.form.get("kode", "").strip().upper()
+        nama = request.form.get("nama", "").strip()
+        sumber = request.form.get("sumber", "").strip()
+
+        if not kode or not nama:
+            flash("Kode dan nama gejala wajib diisi.", "warning")
+
+            return render_template(
+                "admin/gejala/form.html",
+                mode="tambah"
+            )
+
+        # Memeriksa kode duplikat
+        kode_ada = Gejala.query.filter_by(kode=kode).first()
+
+        if kode_ada:
+            flash("Kode gejala sudah digunakan.", "danger")
+
+            return render_template(
+                "admin/gejala/form.html",
+                mode="tambah"
+            )
+
+        gejala_baru = Gejala(
+            kode=kode,
+            nama=nama,
+            sumber=sumber or None
+        )
+
+        db.session.add(gejala_baru)
+        db.session.commit()
+
+        flash("Data gejala berhasil ditambahkan.", "success")
+
+        return redirect(url_for("admin.gejala_index"))
+
+    return render_template(
+        "admin/gejala/form.html",
+        mode="tambah"
+    )
+
+
+# Mengubah gejala
+@admin_bp.route("/gejala/<int:id>/edit", methods=["GET", "POST"])
+@admin_required
+def gejala_edit(id):
+
+    gejala = db.get_or_404(Gejala, id)
+
+    if request.method == "POST":
+
+        kode = request.form.get("kode", "").strip().upper()
+        nama = request.form.get("nama", "").strip()
+        sumber = request.form.get("sumber", "").strip()
+
+        if not kode or not nama:
+            flash("Kode dan nama gejala wajib diisi.", "warning")
+
+            return render_template(
+                "admin/gejala/form.html",
+                mode="edit",
+                gejala=gejala
+            )
+
+        # Memeriksa kode duplikat selain data yang sedang diedit
+        kode_ada = Gejala.query.filter(
+            Gejala.kode == kode,
+            Gejala.id != id
+        ).first()
+
+        if kode_ada:
+            flash("Kode gejala sudah digunakan.", "danger")
+
+            return render_template(
+                "admin/gejala/form.html",
+                mode="edit",
+                gejala=gejala
+            )
+
+        gejala.kode = kode
+        gejala.nama = nama
+        gejala.sumber = sumber or None
+
+        db.session.commit()
+
+        flash("Data gejala berhasil diperbarui.", "success")
+
+        return redirect(url_for("admin.gejala_index"))
+
+    return render_template(
+        "admin/gejala/form.html",
+        mode="edit",
+        gejala=gejala
+    )
+
+
+# Menghapus gejala
+@admin_bp.route("/gejala/<int:id>/hapus", methods=["POST"])
+@admin_required
+def gejala_hapus(id):
+
+    gejala = db.get_or_404(Gejala, id)
+
+    # Periksa apakah gejala memiliki aturan terkait
+    jumlah_aturan = len(gejala.aturan)
+
+    db.session.delete(gejala)
+    db.session.commit()
+
+    if jumlah_aturan > 0:
+        flash(
+            f"Gejala berhasil dihapus beserta {jumlah_aturan} aturan terkait.",
+            "warning"
+        )
+    else:
+        flash("Data gejala berhasil dihapus.", "success")
+
+    return redirect(url_for("admin.gejala_index"))
