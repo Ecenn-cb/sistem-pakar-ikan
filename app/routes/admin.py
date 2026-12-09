@@ -5,6 +5,10 @@ from flask_login import login_user, logout_user, login_required, current_user
 
 from app.models.user import User
 
+from app.models.penyakit import Penyakit
+from app.models.gejala import Gejala
+from app.models.aturan import Aturan
+from app.models.riwayat_konsultasi import RiwayatKonsultasi
 
 admin_bp = Blueprint(
     "admin",
@@ -63,4 +67,16 @@ def logout():
 @admin_bp.route("/dashboard")
 @admin_required
 def dashboard():
-    return render_template("admin/dashboard.html")
+
+    total_penyakit = Penyakit.query.count()
+    total_gejala = Gejala.query.count()
+    total_aturan = Aturan.query.count()
+    total_konsultasi = RiwayatKonsultasi.query.count()
+
+    return render_template(
+        "admin/dashboard.html",
+        total_penyakit=total_penyakit,
+        total_gejala=total_gejala,
+        total_aturan=total_aturan,
+        total_konsultasi=total_konsultasi
+    )

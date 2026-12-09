@@ -4,6 +4,7 @@
 {% block content %}
 <div class="container py-4">
 
+    <!-- Header Dashboard -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="fw-bold mb-1">Dashboard Admin</h3>
@@ -13,54 +14,129 @@
         </div>
 
         <form method="POST" action="{{ url_for('admin.logout') }}">
-            <button class="btn btn-outline-danger">
+            <button type="submit" class="btn btn-outline-danger">
                 <i class="bi bi-box-arrow-right me-1"></i>
                 Logout
             </button>
         </form>
     </div>
 
+    <!-- Pesan Selamat Datang -->
     <div class="alert alert-success">
         <i class="bi bi-check-circle me-2"></i>
-        Login admin berhasil. Halaman pengelolaan sistem siap dikembangkan.
+        Login admin berhasil. Selamat datang di halaman pengelolaan sistem pakar.
     </div>
 
+    
+    <!-- Statistik Dashboard -->
+    <div class="row g-3 mb-4">
+
+        <!-- Data Penyakit -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Data Penyakit</p>
+                            <h2 class="fw-bold mb-0">{{ total_penyakit }}</h2>
+                        </div>
+                        <i class="bi bi-virus fs-1 text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Gejala -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Data Gejala</p>
+                            <h2 class="fw-bold mb-0">{{ total_gejala }}</h2>
+                        </div>
+                        <i class="bi bi-clipboard-pulse fs-1 text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Basis Aturan -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Basis Aturan</p>
+                            <h2 class="fw-bold mb-0">{{ total_aturan }}</h2>
+                        </div>
+                        <i class="bi bi-diagram-3 fs-1 text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Riwayat Konsultasi -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Riwayat Konsultasi</p>
+                            <h2 class="fw-bold mb-0">{{ total_konsultasi }}</h2>
+                        </div>
+                        <i class="bi bi-journal-medical fs-1 text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Menu Pengelolaan -->
+    <h5 class="fw-bold mb-3">Pengelolaan Sistem</h5>
+
     <div class="row g-3">
+
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <i class="bi bi-virus fs-2 text-primary"></i>
                     <h5 class="mt-3">Data Penyakit</h5>
                     <p class="text-muted small">
-                        Kelola data penyakit ikan.
+                        Kelola informasi penyakit ikan, deskripsi,
+                        penyebab, dan solusi penanganan.
                     </p>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <i class="bi bi-clipboard-pulse fs-2 text-success"></i>
                     <h5 class="mt-3">Data Gejala</h5>
                     <p class="text-muted small">
-                        Kelola gejala yang digunakan dalam konsultasi.
+                        Kelola gejala yang digunakan dalam proses konsultasi.
                     </p>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <i class="bi bi-diagram-3 fs-2 text-warning"></i>
                     <h5 class="mt-3">Basis Aturan</h5>
                     <p class="text-muted small">
-                        Kelola aturan dan nilai CF pakar.
+                        Kelola hubungan penyakit dan gejala
+                        beserta nilai CF pakar.
                     </p>
                 </div>
             </div>
         </div>
+
     </div>
 
 </div>
