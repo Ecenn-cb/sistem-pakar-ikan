@@ -552,3 +552,54 @@ def riwayat_detail(id):
         gejala=gejala,
         hasil=hasil
     )
+
+
+# ==========================================
+# HAPUS SATU RIWAYAT KONSULTASI
+# ==========================================
+
+@admin_bp.route("/riwayat/<int:id>/hapus", methods=["POST"])
+@admin_required
+def riwayat_hapus(id):
+
+    data = RiwayatKonsultasi.query.get_or_404(id)
+
+    try:
+        db.session.delete(data)
+        db.session.commit()
+
+        flash("Riwayat konsultasi berhasil dihapus.", "success")
+
+    except Exception as e:
+        db.session.rollback()
+        flash("Gagal menghapus riwayat konsultasi.", "danger")
+
+    return redirect(url_for("admin.riwayat_index"))
+
+
+# ==========================================
+# HAPUS SELURUH RIWAYAT KONSULTASI
+
+@admin_bp.route("/riwayat/hapus-semua", methods=["POST"])
+@admin_required
+def riwayat_hapus_semua():
+
+    try:
+        total = RiwayatKonsultasi.query.count()
+
+        if total == 0:
+            flash("Tidak ada riwayat konsultasi untuk dihapus.", "warning")
+        else:
+            RiwayatKonsultasi.query.delete(synchronize_session=False)
+            db.session.commit()
+
+            flash(
+                f"Berhasil menghapus seluruh {total} riwayat konsultasi.",
+                "success"
+            )
+
+    except Exception as e:
+        db.session.rollback()
+        flash("Gagal menghapus seluruh riwayat konsultasi.", "danger")
+
+    return redirect(url_for("admin.riwayat_index"))
