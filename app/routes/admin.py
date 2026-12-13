@@ -12,6 +12,9 @@ from app.models.riwayat_konsultasi import RiwayatKonsultasi
 
 from app.extensions import db
 
+import json
+from app.models.riwayat_konsultasi import RiwayatKonsultasi
+
 admin_bp = Blueprint(
     "admin",
     __name__,
@@ -508,3 +511,44 @@ def aturan_hapus(id):
     flash("Aturan berhasil dihapus.", "success")
 
     return redirect(url_for("admin.aturan_index"))
+
+# ==========================================
+# 6.6 MANAJEMEN RIWAYAT KONSULTASI
+
+@admin_bp.route("/riwayat")
+@admin_required
+def riwayat_index():
+
+    riwayat = RiwayatKonsultasi.query.order_by(
+        RiwayatKonsultasi.tanggal.desc()
+    ).all()
+
+    return render_template(
+        "admin/riwayat/index.html",
+        riwayat=riwayat
+    )
+
+
+@admin_bp.route("/riwayat/<int:id>")
+@admin_required
+def riwayat_detail(id):
+
+    data = RiwayatKonsultasi.query.get_or_404(id)
+
+    # Mengubah JSON menjadi objek Python
+    try:
+        gejala = json.loads(data.gejala_dipilih)
+    except (json.JSONDecodeError, TypeError):
+        gejala = data.gejala_dipilih
+
+    try:
+        hasil = json.loads(data.hasil_diagnosa)
+    except (json.JSONDecodeError, TypeError):
+        hasil = data.hasil_diagnosa
+
+    return render_template(
+        "admin/riwayat/detail.html",
+        data=data,
+        gejala=gejala,
+        hasil=hasil
+    )

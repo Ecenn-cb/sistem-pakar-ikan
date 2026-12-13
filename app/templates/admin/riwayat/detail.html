@@ -1,0 +1,287 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="mb-4">
+        <a href="{{ url_for('admin.riwayat_index') }}"
+           class="btn btn-outline-secondary btn-sm mb-3">
+            <i class="bi bi-arrow-left"></i> Kembali
+        </a>
+
+        <h3 class="fw-bold mb-1">Detail Konsultasi</h3>
+        <p class="text-muted mb-0">
+            Informasi lengkap riwayat konsultasi dan hasil diagnosis pengguna.
+        </p>
+    </div>
+
+    <!-- Informasi Konsultasi -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-semibold mb-0">Informasi Konsultasi</h5>
+                <span class="badge bg-primary">ID #{{ data.id }}</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-borderless align-middle mb-0">
+                    <tr>
+                        <th width="220">ID Konsultasi</th>
+                        <td>: {{ data.id }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Tanggal Konsultasi</th>
+                        <td>:
+                            {{ data.tanggal.strftime('%d-%m-%Y %H:%M:%S') if data.tanggal else '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Penyakit Tertinggi</th>
+                        <td>:
+                            <strong>{{ data.penyakit_tertinggi or '-' }}</strong>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Nilai CF Tertinggi</th>
+                        <td>:
+                            {% if data.nilai_cf is not none %}
+                                <span class="badge bg-success">
+                                    {{ "%.2f"|format(data.nilai_cf * 100) }}%
+                                </span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Gejala yang Dipilih -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="mb-3">
+                <h5 class="fw-semibold mb-1">Gejala yang Dipilih</h5>
+                <p class="text-muted small mb-0">
+                    Daftar gejala yang dipilih pengguna saat melakukan konsultasi.
+                </p>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th width="60">No</th>
+                            <th width="120">Kode Gejala</th>
+                            <th>Nama Gejala</th>
+                            <th width="180">Keyakinan Pengguna</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in gejala %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ item.get('kode', '-') }}
+                                </span>
+                            </td>
+
+                            <td>{{ item.get('nama', '-') }}</td>
+
+                            <td>
+                                {% set cf_user = item.get('cf_user', 0) %}
+                                <span class="badge bg-info">
+                                    {{ "%.0f"|format(cf_user * 100) }}%
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Belum ada gejala yang dipilih.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Hasil Diagnosis -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="mb-4">
+                <h5 class="fw-semibold mb-1">Hasil Diagnosis</h5>
+                <p class="text-muted small mb-0">
+                    Hasil perhitungan menggunakan metode Certainty Factor.
+                </p>
+            </div>
+
+            {% for item in hasil %}
+
+                {% set persentase = item.get('persentase', item.get('cf', 0) * 100) %}
+
+                <div class="border rounded p-3 mb-3">
+
+                    <!-- Informasi Penyakit -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+
+                        <div>
+                            <span class="badge bg-secondary mb-2">
+                                {{ item.get('kode', '-') }}
+                            </span>
+
+                            <h6 class="fw-bold mb-1">
+                                {{ item.get('nama', '-') }}
+                            </h6>
+
+                            {% if loop.first %}
+                                <span class="badge bg-success">
+                                    Hasil Diagnosis Tertinggi
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="text-end">
+                            <h4 class="fw-bold text-primary mb-0">
+                                {{ "%.2f"|format(persentase) }}%
+                            </h4>
+                            <small class="text-muted">Nilai CF</small>
+                        </div>
+
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div class="progress-bar
+                            {% if persentase >= 80 %}
+                                bg-success
+                            {% elif persentase >= 60 %}
+                                bg-primary
+                            {% elif persentase >= 40 %}
+                                bg-warning
+                            {% else %}
+                                bg-danger
+                            {% endif %}"
+                            role="progressbar"
+                            style="width: {{ [[persentase, 100]|min, 0]|max }}%;"
+                            aria-valuenow="{{ persentase }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between small text-muted mb-3">
+                        <span>Nilai CF: {{ "%.4f"|format(item.get('cf', 0)) }}</span>
+                        <span>{{ "%.2f"|format(persentase) }}%</span>
+                    </div>
+
+                    <!-- Rincian Perhitungan -->
+                    <div class="border-top pt-3">
+
+                        <h6 class="fw-semibold mb-3">
+                            <i class="bi bi-calculator me-1"></i>
+                            Rincian Perhitungan
+                        </h6>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered align-middle mb-0">
+
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Kode Aturan</th>
+                                        <th>Gejala</th>
+                                        <th>CF User</th>
+                                        <th>CF Pakar</th>
+                                        <th>CF Rule</th>
+                                        <th>CF Gabungan</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for detail in item.get('rincian', []) %}
+                                    <tr>
+                                        <td>{{ detail.get('kode_aturan', '-') }}</td>
+
+                                        <td>
+                                            {{ detail.get('kode_gejala', '-') }}
+                                            <br>
+                                            <small class="text-muted">
+                                                {{ detail.get('nama_gejala', '') }}
+                                            </small>
+                                        </td>
+
+                                        <td>
+                                            {{ "%.2f"|format(detail.get('cf_user', 0)) }}
+                                        </td>
+
+                                        <td>
+                                            {{ "%.2f"|format(detail.get('cf_pakar', 0)) }}
+                                        </td>
+
+                                        <td>
+                                            {{ "%.4f"|format(detail.get('cf_rule', 0)) }}
+                                        </td>
+
+                                        <td>
+                                            {{ "%.4f"|format(detail.get('cf_gabungan', 0)) }}
+                                        </td>
+                                    </tr>
+
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            Tidak ada rincian perhitungan.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-clipboard-x fs-1"></i>
+                    <p class="mt-2 mb-0">Belum ada hasil diagnosis.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <!-- Catatan -->
+    <div class="alert alert-info border-0">
+        <i class="bi bi-info-circle me-2"></i>
+        Hasil diagnosis merupakan indikasi awal berdasarkan gejala dan perhitungan
+        Certainty Factor, bukan pengganti pemeriksaan laboratorium.
+    </div>
+
+</div>
+
+{% endblock %}

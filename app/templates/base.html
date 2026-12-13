@@ -90,6 +90,44 @@
                         </a>
                     </li>
 
+
+                {% if current_user.is_authenticated %}
+
+                    <!-- Menu Admin -->
+                    {% if current_user.role == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                            Dashboard
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Logout -->
+                    <li class="nav-item">
+                        <form action="{{ url_for('admin.logout') }}"
+                            method="POST"
+                            class="d-inline">
+
+                            <button type="submit"
+                                    class="nav-link btn btn-link border-0">
+                                Logout
+                            </button>
+
+                        </form>
+                    </li>
+
+                {% else %}
+
+                    <!-- Login -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.login') }}">
+                            Login
+                        </a>
+                    </li>
+
+                {% endif %}
+
+
                 </ul>
 
             </div>
